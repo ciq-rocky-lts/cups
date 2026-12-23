@@ -24,7 +24,7 @@ Summary: CUPS printing system
 Name: cups
 Epoch: 1
 Version: 2.3.3%{OP_VER}
-Release: 33%{?dist}.1
+Release: 33.1%{?dist}.1
 License: ASL 2.0
 Url: http://www.cups.org/
 # Apple stopped uploading the new versions into github, use OpenPrinting fork
@@ -165,6 +165,8 @@ Patch51: 0001-Add-NoSystem-SSLOptions-value.patch
 Patch52: CVE-2025-58060.patch
 # RHEL-113077 CVE-2025-58364 cups: Null Pointer Dereference in CUPS ipp_read_io() Leading to Remote DoS
 Patch53: CVE-2025-58364.patch
+# CVE-2026-34990 - backported from upstream OpenPrinting/cups for 2.3.3op2: https://github.com/OpenPrinting/cups/commit/e052dc44da9d12adfbebc51de4975fbadb2ce356.patch plus its Negotiate follow-up https://github.com/OpenPrinting/cups/commit/34f7a22517235f0db9d2c55af5b4d803936a9f6f.patch (adaptations vs upstream: cups_is_local_connection() and its two callers removed; the create_local_printer device-uri scheme check is re-anchored after this tree's device-uri validation; the PeerCred advertisement is unconditional inside the AF_LOCAL block because 2.3.3 has no PeerCred setting; the CHANGES.md, copyright-year and test hunks this version cannot carry are dropped)
+Patch101: cups-2.3.3-CVE-2026-34990.patch
 
 
 ##### Patches removed because IMHO they aren't no longer needed
@@ -456,6 +458,7 @@ to CUPS daemon. This solution will substitute printer drivers and raw queues in 
 %patch52 -p1 -b .cve-2025-58060
 # RHEL-113077 CVE-2025-58364 cups: Null Pointer Dereference in CUPS ipp_read_io() Leading to Remote DoS
 %patch53 -p1 -b .cve-2025-58364
+%patch101 -p1 -b .CVE-2026-34990
 
 
 %if %{lspp}
@@ -921,6 +924,9 @@ rm -f %{cups_serverbin}/backend/smb
 %{_mandir}/man7/ippeveps.7.gz
 
 %changelog
+* Sat Dec 12 2026 pmp <packager@ciq.com> - 1:2.3.3op2-33.1.1
+- Fix CVE-2026-34990
+
 * Fri Sep 05 2025 Zdenek Dohnal <zdohnal@redhat.com> - 1.2.3.3op2-33.1
 - RHEL-113077 CVE-2025-58364 cups: Null Pointer Dereference in CUPS ipp_read_io() Leading to Remote DoS
 
